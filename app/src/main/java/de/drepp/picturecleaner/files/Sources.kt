@@ -51,6 +51,15 @@ object Sources {
 
     fun isVideo(path: String): Boolean = path.substringAfterLast('.', "").lowercase() in videoExtensions
 
+    fun isSafeSharedFile(file: File): Boolean = runCatching {
+        isMedia(file) && isWithinRoot(file, root)
+    }.getOrDefault(false)
+
+    internal fun isWithinRoot(file: File, root: File): Boolean = runCatching {
+        val rootPath = root.canonicalPath.trimEnd(File.separatorChar)
+        file.canonicalPath.startsWith(rootPath + File.separator)
+    }.getOrDefault(false)
+
     /**
      * Не сканируем и не трогаем: медиа заблокированных чатов WhatsApp и то,
      * что пользователь отправил сам — в любом разделе WhatsApp.

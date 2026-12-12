@@ -55,9 +55,14 @@
     <string name="msg_error">Fehler: %1$s</string>
 
     <string name="share_title">In den Müll</string>
+    <string name="share_confirm_text">Diese %1$d Dateien in Quarantäne verschieben und als Müll markieren?</string>
+    <string name="share_confirm">In Quarantäne verschieben</string>
+    <string name="share_more_files">und %1$d weitere</string>
     <string name="share_processing">Verarbeite %1$d von %2$d</string>
     <string name="share_training">Training…</string>
     <string name="share_no_access">Öffne zuerst „Bilder aufräumen“ und erlaube den Dateizugriff</string>
     <string name="share_nothing">Keine Dateien</string>
+    <string name="share_too_many">Höchstens %1$d Dateien auf einmal teilen</string>
+    <string name="share_invalid">nicht unterstützt oder nicht lesbar: %1$d</string>
     <string name="share_excluded">übersprungen aus gesperrten Chats/Gesendetem: %1$d</string>
 </resources>

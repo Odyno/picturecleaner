@@ -3,6 +3,8 @@ package de.drepp.picturecleaner.files
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
+import java.nio.file.Files
 
 class SourcesTest {
     private val media = "/storage/emulated/0/Android/media/com.whatsapp/WhatsApp/Media"
@@ -46,5 +48,27 @@ class SourcesTest {
     fun recognisesVideos() {
         assertTrue(Sources.isVideo("/x/VID-1.MP4"))
         assertFalse(Sources.isVideo("/x/IMG-1.jpg"))
+    }
+
+    @Test
+    fun acceptsOnlyPathsInsideTheCanonicalStorageRoot() {
+        val parent = Files.createTempDirectory("picturecleaner-path-test").toFile()
+        try {
+            val root = File(parent, "storage").apply { mkdir() }
+            val inside = File(root, "Pictures/photo.jpg").apply {
+                parentFile?.mkdirs()
+                writeText("image")
+            }
+            val sibling = File(parent, "storage-other/photo.jpg").apply {
+                parentFile?.mkdirs()
+                writeText("image")
+            }
+
+            assertTrue(Sources.isWithinRoot(inside, root))
+            assertFalse(Sources.isWithinRoot(sibling, root))
+            assertFalse(Sources.isWithinRoot(root, root))
+        } finally {
+            parent.deleteRecursively()
+        }
     }
 }

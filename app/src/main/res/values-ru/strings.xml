@@ -55,9 +55,14 @@
     <string name="msg_error">Ошибка: %1$s</string>
 
     <string name="share_title">В мусор</string>
+    <string name="share_confirm_text">Перенести в карантин и отметить как мусор: %1$d?</string>
+    <string name="share_confirm">Перенести в карантин</string>
+    <string name="share_more_files">и ещё: %1$d</string>
     <string name="share_processing">Обработка %1$d из %2$d</string>
     <string name="share_training">Дообучение…</string>
     <string name="share_no_access">Сначала открой «Чистку картинок» и выдай доступ к файлам</string>
     <string name="share_nothing">Нет файлов</string>
+    <string name="share_too_many">Можно отправить не более %1$d файлов за раз</string>
+    <string name="share_invalid">неподдерживаемых или нечитаемых: %1$d</string>
     <string name="share_excluded">пропущено из закрытых/отправленных: %1$d</string>
 </resources>

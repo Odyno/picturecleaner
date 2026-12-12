@@ -55,9 +55,14 @@
     <string name="msg_error">Error: %1$s</string>
 
     <string name="share_title">Move to trash</string>
+    <string name="share_confirm_text">Move these %1$d files to quarantine and mark them as junk?</string>
+    <string name="share_confirm">Move to quarantine</string>
+    <string name="share_more_files">and %1$d more</string>
     <string name="share_processing">Processing %1$d of %2$d</string>
     <string name="share_training">Training…</string>
     <string name="share_no_access">Open Picture Cleaner first and grant file access</string>
     <string name="share_nothing">No files</string>
+    <string name="share_too_many">Share up to %1$d files at once</string>
+    <string name="share_invalid">unsupported or unreadable: %1$d</string>
     <string name="share_excluded">skipped from locked chats/sent: %1$d</string>
 </resources>
