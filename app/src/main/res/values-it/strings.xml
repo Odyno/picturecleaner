@@ -1,0 +1,68 @@
+<resources>
+    <string name="app_name">Pulizia immagini</string>
+    <string name="share_label">Sposta nel cestino (Pulizia immagini)</string>
+
+    <string name="tab_search">Scansione</string>
+    <string name="tab_quarantine">Quarantena (%1$d)</string>
+
+    <string name="progress_of">%1$s: %2$d di %3$d</string>
+    <string name="progress_preparing">Preparazione…</string>
+    <string name="progress_checking">Controllo</string>
+    <string name="progress_reference">Foto campione della fotocamera</string>
+    <string name="progress_moving">Spostamento in quarantena</string>
+    <string name="progress_restoring">Ripristino</string>
+    <string name="progress_deleting">Eliminazione</string>
+    <string name="progress_preparing_delete">Preparazione all’eliminazione</string>
+
+    <string name="scan_folders">Cartelle: WhatsApp e WhatsApp Business (immagini, video, GIF), Viber, Telegram, ChatGPT</string>
+    <string name="scan_checked">File controllati: %1$d</string>
+    <string name="scan_kept">Mantenuti dopo la revisione: %1$d</string>
+    <string name="scan_missing_embeddings">%1$d file sono stati controllati con una versione precedente. Tocca «Controlla file» per permettere al modello di imparare da questi elementi.</string>
+    <string name="scan_button">Controlla file</string>
+    <string name="scan_documents_switch">Anche screenshot, volantini, menu e documenti sono spazzatura</string>
+    <string name="scan_private_switch">Includi le chat bloccate</string>
+    <string name="scan_sent_switch">Includi i contenuti che ho inviato su WhatsApp</string>
+    <string name="scan_private_hint">I file delle chat bloccate vengono spostati in una quarantena nascosta e non appaiono nella Galleria.</string>
+    <string name="model_untrained">Il modello non è ancora addestrato: impara da ciò che elimini e ripristini.</string>
+    <string name="model_stats">Addestramento: eliminati %1$d, mantenuti %2$d, campioni della fotocamera %3$d. Peso del modello addestrato: %4$d%%</string>
+    <string name="model_needs_more">(ne servono almeno 10 per ciascuna categoria)</string>
+    <string name="scan_threshold">Soglia: %1$.2f. Più è alta, meno foto reali finiscono in quarantena</string>
+    <string name="scan_candidates">Elementi da rivedere: %1$d (%2$s)</string>
+    <string name="scan_move_button">Sposta %1$d in quarantena</string>
+    <string name="scan_quarantine_hint">La quarantena è l’album Pictures/PictureCleaner. Da lì puoi ripristinare ciò che vuoi tenere ed eliminare tutto il resto in una volta.</string>
+
+    <string name="quarantine_header">%1$d file, %2$s</string>
+    <string name="quarantine_hint">Prima gli elementi più sospetti. Tocca per selezionare quelli da ripristinare; tieni premuto per visualizzarli.</string>
+    <string name="quarantine_restore">Ripristina (%1$d)</string>
+    <string name="quarantine_delete_all">Elimina tutto</string>
+    <string name="preview_close">Chiudi</string>
+    <string name="preview_restore">Ripristina</string>
+    <string name="delete_title">Eliminare %1$d file?</string>
+    <string name="delete_text">Libererai %1$s. I file verranno eliminati definitivamente, senza cestino.</string>
+    <string name="delete_confirm">Elimina</string>
+    <string name="cancel">Annulla</string>
+
+    <string name="permission_title">È necessario l’accesso a tutti i file</string>
+    <string name="permission_text">I contenuti WhatsApp si trovano in Android/media e possono essere spostati o eliminati solo con questa autorizzazione. L’app funziona offline e non invia dati.</string>
+    <string name="permission_button">Apri impostazioni</string>
+
+    <string name="msg_checked">File controllati: %1$d</string>
+    <string name="msg_quarantined">In quarantena: %1$d</string>
+    <string name="msg_failed">non riusciti: %1$d</string>
+    <string name="msg_restored">Ripristinati: %1$d. Il modello ne terrà conto.</string>
+    <string name="msg_deleted">Eliminati %1$d, spazio liberato %2$s</string>
+    <string name="msg_purged">Ripristinati dalla quarantena nelle cartelle escluse: %1$d</string>
+    <string name="msg_error">Errore: %1$s</string>
+
+    <string name="share_title">Sposta nel cestino</string>
+    <string name="share_confirm_text">Spostare questi %1$d file in quarantena e contrassegnarli come spazzatura?</string>
+    <string name="share_confirm">Sposta in quarantena</string>
+    <string name="share_more_files">e altri %1$d</string>
+    <string name="share_processing">Elaborazione %1$d di %2$d</string>
+    <string name="share_training">Addestramento…</string>
+    <string name="share_no_access">Apri prima Pulizia immagini e concedi l’accesso ai file</string>
+    <string name="share_nothing">Nessun file</string>
+    <string name="share_too_many">Puoi condividere al massimo %1$d file alla volta</string>
+    <string name="share_invalid">non supportati o non leggibili: %1$d</string>
+    <string name="share_excluded">saltati perché provengono da chat bloccate o dai contenuti inviati: %1$d</string>
+</resources>
