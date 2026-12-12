@@ -64,8 +64,8 @@ object Sources {
      * Не сканируем и не трогаем: медиа заблокированных чатов WhatsApp и то,
      * что пользователь отправил сам — в любом разделе WhatsApp.
      */
-    private val privateFolder = Regex("/WhatsApp [^/]+/Private(/|$)")
-    private val sentFolder = Regex("/WhatsApp [^/]+/Sent(/|$)")
+    private val privateFolder = Regex("/WhatsApp [^/]+/Private(/|$)", RegexOption.IGNORE_CASE)
+    private val sentFolder = Regex("/WhatsApp [^/]+/Sent(/|$)", RegexOption.IGNORE_CASE)
 
     fun isPrivate(path: String): Boolean = privateFolder.containsMatchIn(path)
 

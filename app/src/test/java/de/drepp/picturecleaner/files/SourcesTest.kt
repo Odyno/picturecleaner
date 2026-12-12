@@ -45,6 +45,12 @@ class SourcesTest {
     }
 
     @Test
+    fun exclusionsIgnoreCase() {
+        assertTrue(Sources.isPrivate("$media/WhatsApp Images/private/IMG-1.jpg"))
+        assertTrue(Sources.isExcluded("$media/WhatsApp Images/SENT/IMG-2.jpg", byDefault))
+    }
+
+    @Test
     fun recognisesVideos() {
         assertTrue(Sources.isVideo("/x/VID-1.MP4"))
         assertFalse(Sources.isVideo("/x/IMG-1.jpg"))

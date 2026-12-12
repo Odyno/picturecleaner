@@ -1,5 +1,6 @@
 package de.drepp.picturecleaner
 
+import android.content.ContentResolver
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -52,6 +53,7 @@ class ShareActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.decorView.filterTouchesWhenObscured = true
         status.value = getString(R.string.progress_preparing)
         setContent {
             MaterialTheme(colorScheme = de.drepp.picturecleaner.ui.appColorScheme()) {
@@ -198,11 +200,10 @@ class ShareActivity : ComponentActivity() {
     }
 
     private fun resolveFile(uri: Uri): File? {
-        if (uri.scheme == "file") return uri.path?.let(::File)
-        if (uri.scheme != "content") return null
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT) return null
         return runCatching {
-            contentResolver.query(uri, arrayOf(MediaStore.MediaColumns.DATA), null, null, null)?.use { c ->
-                if (c.moveToFirst()) c.getString(0)?.let(::File) else null
+            contentResolver.query(uri, arrayOf(MediaStore.MediaColumns.DATA), null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) cursor.getString(0)?.let { File(it).canonicalFile } else null
             }
         }.getOrNull()
     }
