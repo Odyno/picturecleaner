@@ -17,7 +17,8 @@
     <string name="scan_folders">Папки: WhatsApp и WhatsApp Business (картинки, видео, GIF), Viber, Telegram, ChatGPT</string>
     <string name="scan_checked">Проверено файлов: %1$d</string>
     <string name="scan_kept">Оставлено после просмотра: %1$d</string>
-    <string name="scan_missing_embeddings">Файлов, проверенных старой версией: %1$d. Нажми «Проверить», чтобы модель могла на них учиться.</string>
+    <string name="scan_missing_embeddings">Нужно проверить файлов новой моделью: %1$d. Нажми «Проверить», чтобы продолжить.</string>
+    <string name="scan_failed_embeddings">Не удалось проверить файлов: %1$d. Убедись, что они доступны, и нажми «Проверить» ещё раз.</string>
     <string name="scan_button">Проверить</string>
     <string name="scan_documents_switch">Скриншоты, флаеры, меню, документы — тоже мусор</string>
     <string name="scan_private_switch">Проверять закрытые чаты</string>
@@ -49,7 +50,8 @@
     <string name="msg_checked">Проверено файлов: %1$d</string>
     <string name="msg_quarantined">В карантине: %1$d</string>
     <string name="msg_failed">не удалось: %1$d</string>
-    <string name="msg_restored">Возвращено: %1$d. Модель учтёт это при следующем отборе.</string>
+    <string name="msg_restored">Возвращено: %1$d.</string>
+    <string name="msg_restored_pending_learning">Не удалось классифицировать возвращённые файлы: %1$d. Модель учтёт решения, когда проверка завершится успешно.</string>
     <string name="msg_deleted">Удалено: %1$d, освобождено %2$s</string>
     <string name="msg_purged">Возвращено из карантина в исключённые папки: %1$d</string>
     <string name="msg_error">Ошибка: %1$s</string>

@@ -1,109 +1,126 @@
 # CLAUDE.md — PictureCleaner
 
-Android-приложение: находит в мессенджерных папках сгенерированные картинки
-(открытки «Доброе утро», AI-арт, мемы), переносит их в карантин для просмотра и
-удаляет разом. Настоящие фото и документы не трогает.
+Applicazione Android che trova immagini generate nelle cartelle dei messenger
+(biglietti «Buongiorno», immagini generate dall'AI, meme), le sposta in quarantena
+per la revisione e le elimina in blocco. Anche foto e documenti reali possono essere
+selezionati per errore: controllare la quarantena prima dell'eliminazione.
 
-## Как работает
+## Come funziona
 
-- Источники (`files/Sources.kt`): в `Android/media/com.whatsapp/.../Media` и
-  `Android/media/com.whatsapp.w4b/.../Media` (WhatsApp Business) — разделы
-  `Images`, `Video`, `Animated Gifs`; плюс
+- Sorgenti (`files/Sources.kt`): nelle cartelle `Android/media/com.whatsapp/.../Media`
+  e `Android/media/com.whatsapp.w4b/.../Media` (WhatsApp Business), nelle sezioni
+  `Images`, `Video`, `Animated Gifs`; inoltre in
   `Pictures|Movies/Viber`, `Pictures|Movies/Telegram`, `Pictures/ChatGPT`.
-  `DCIM/Camera` и скриншоты не сканируются намеренно.
-- `Private` (медиа заблокированных чатов) и `Sent` (отправленное самим
-  владельцем) в любом разделе `WhatsApp <...>` по умолчанию исключены
-  (`Sources.isExcluded`). Каждую папку включает свой переключатель
-  (`SourceScope`, ключи `includePrivate` / `includeSent` в prefs `settings`).
-  Выключил переключатель — `purgeExcluded` возвращает файлы этой папки из
-  карантина на место и стирает запись, метку и кэш миниатюр; при запуске то же.
-- Закрытые чаты, до которых вообще можно добраться, есть только у WhatsApp и
-  WhatsApp Business (`Private`). Секретные чаты Telegram, скрытые чаты Viber и
-  Signal хранят медиа во внутренней памяти приложения — без root недоступно.
-  Новый мессенджер с такой папкой добавляется в `Sources.lockedChatFolders`.
-  Переключатель закрытых чатов показывается, только если там есть медиа
-  (`Sources.hasLockedChatMedia`, проверка при каждом `onResume`) или он уже включён.
-- Файлы из `Private` уходят не в общий карантин, а в
-  `Pictures/.PictureCleanerPrivate` с `.nomedia`, и MediaScanner для них и
-  для их исходного пути не вызывается (`Quarantine.rescan`): закрытый чат в
-  Галерее появляться не должен. `Sent` идёт в обычный карантин.
-- Классификатор: MobileCLIP2-S0, эмбеддинг каждой картинки хранится в
-  `images.embedding` (512 float, little-endian). Старт — zero-shot по трём
-  группам промптов (photo / generated / document): балл = вероятность
-  `generated`, плюс `document`, если включена настройка «скриншоты, флаеры,
-  меню, документы — тоже мусор».
-- Дообучение на телефоне (`Ranker`, `LogisticRegression`): «Удалить» пишет
-  метку junk, «Вернуть» — keep в таблицу `labels`; метка переживает удаление
-  файла. После каждого решения регрессия переобучается и все баллы
-  пересчитываются по сохранённым эмбеддингам без прогона CLIP. Вес персональной
-  модели n/(n+100) от числа меток, включается от 10 меток каждого класса.
-- Образцы «оставить» из `DCIM/Camera` (`Sources.referenceFolder`): при проверке
-  до 300 случайных фото камеры получают метку keep. Без них модель училась на
-  «удалённые открытки против фото самолётов» и поднимала семейные фото до
-  0.5–0.8 (57 из 100 контрольных фото камеры выше 0.5; с образцами — 3).
-  Сами фото камеры кандидатами не бывают.
-- Видео: эмбеддинг = среднее нормированных эмбеддингов трёх кадров (10/50/90 %
-  длительности, `MediaMetadataRetriever`). Видео и картинки идут в одну модель,
-  один карантин и одни метки. Превью в сетке — `coil-video`, просмотр —
-  `VideoView`.
-- Эмбеддинг досчитывается перед удалением (`withEmbeddings`): после удаления
-  файла метку уже не получить.
-- «Поделиться → В мусор (Чистка)» из Галереи (`ShareActivity`): файл по
-  `MediaStore.DATA` уходит в карантин и сразу получает метку junk. Исключённые
-  папки не принимаются. Обучение и пересчёт общие с главным экраном —
-  `classify/Scoring` (один на процесс, под замком).
-- Порог по умолчанию 0.8 (ключ `threshold_v2`): ниже ещё попадаются настоящие фото.
-- Карантин — физический перенос в `Pictures/PictureCleaner` (виден в Галерее
-  альбомом). Исходный путь хранится в Room, «Вернуть» кладёт файл обратно и
-  помечает `KEPT` — повторное сканирование такие файлы не трогает.
-- Удаление — насовсем (`File.delete` + MediaScanner), без корзины Samsung.
-- Нужно разрешение `MANAGE_EXTERNAL_STORAGE`: без него в `Android/media` не
-  переносить. Приложение личное, в Play не публикуется.
+  `DCIM/Camera` e le cartelle degli screenshot non sono sorgenti automatiche.
+  Gli screenshot nelle cartelle scansionate possono comunque essere candidati.
+- `Private` (contenuti delle chat bloccate) e `Sent` (contenuti inviati dal
+  proprietario) in qualsiasi sezione `WhatsApp <...>` sono esclusi per impostazione
+  predefinita (`Sources.isExcluded`). Ogni cartella ha il proprio interruttore
+  (`SourceScope`, chiavi `includePrivate` / `includeSent` nelle preferenze `settings`).
+  Disattivando l'interruttore, `purgeExcluded` riporta al posto originale i file
+  della cartella presenti in quarantena ed elimina il record, l'etichetta e la cache
+  delle miniature; lo stesso avviene all'avvio.
+- Le chat chiuse accessibili sono disponibili solo in WhatsApp e WhatsApp Business
+  (`Private`). Le chat segrete di Telegram, le chat nascoste di Viber e Signal
+  conservano i contenuti nella memoria interna dell'applicazione e, senza root, non
+  sono accessibili. Un nuovo messenger con una cartella di questo tipo va aggiunto a
+  `Sources.lockedChatFolders`. L'interruttore delle chat bloccate viene mostrato solo
+  se contengono contenuti (`Sources.hasLockedChatMedia`, controllato a ogni
+  `onResume`) oppure se è già attivato.
+- I file in `Private` non vanno nella quarantena comune, ma in
+  `Pictures/.PictureCleanerPrivate` con un file `.nomedia`; MediaScanner non viene
+  eseguito né per questi file né per il loro percorso originale
+  (`Quarantine.rescan`), in modo che una chat bloccata non appaia nella Galleria.
+  `Sent` viene spostato nella quarantena normale.
+- Classificatore: PE-Core-T-16-384. L'embedding di ogni immagine viene salvato in
+  `images.embedding` (512 float, little-endian). L'avvio usa una classificazione
+  zero-shot basata su tre gruppi di prompt (photo / generated / document): punteggio =
+  probabilità di `generated`, più `document` se è attiva l'opzione «anche schermate,
+  volantini, menu e documenti sono spazzatura».
+- Addestramento sul telefono (`Ranker`, `LogisticRegression`): «Elimina» scrive
+  l'etichetta junk, mentre «Ripristina» scrive keep nella tabella `labels`;
+  l'etichetta sopravvive all'eliminazione del file. Dopo ogni decisione la
+  regressione viene riaddestrata e tutti i punteggi vengono ricalcolati dagli
+  embedding salvati, senza eseguire nuovamente CLIP. Il peso del modello personale
+  è n/(n+100), dove n conta solo le decisioni esplicite dell'utente; il modello
+  viene attivato a partire da 10 decisioni dell'utente per ciascuna classe.
+  Una decisione «Ripristina» senza embedding viene appresa solo dopo un controllo
+  riuscito; l'eliminazione senza embedding rimane bloccata.
+- Esempi da «mantenere» presi da `DCIM/Camera` (`Sources.referenceFolder`): durante
+  il controllo, fino a 300 foto casuali della fotocamera ricevono l'etichetta keep.
+  Questi esempi erano stati introdotti con il modello precedente per ridurre i
+  falsi positivi; il loro effetto con PE-Core-T non è stato misurato su foto
+  personali. Le foto della fotocamera non sono candidate nelle scansioni
+  automatiche, ma possono essere condivise esplicitamente con l'app.
+- Video: embedding = media degli embedding normalizzati di tre fotogrammi
+  (10/50/90% della durata, `MediaMetadataRetriever`). Video e immagini usano lo
+  stesso modello, la stessa quarantena e le stesse etichette. L'anteprima nella
+  griglia usa `coil-video`; la visualizzazione usa `VideoView`.
+- L'embedding viene calcolato prima dell'eliminazione (`withEmbeddings`): dopo aver
+  eliminato il file non è più possibile ottenere l'etichetta.
+- «Condividi → Sposta nel cestino (Pulizia immagini)» dalla Galleria
+  (`ShareActivity`): il file indicato da `MediaStore.DATA` viene spostato in
+  quarantena e riceve subito l'etichetta junk. Le cartelle escluse non vengono
+  accettate. L'addestramento e il ricalcolo sono condivisi con la schermata
+  principale tramite `classify/Scoring` (una sola istanza per processo, protetta da
+  lock).
+- Soglia predefinita provvisoria: 0.8 (chiave `threshold_v2`); la precedente
+  valutazione pubblica era limitata, dataset e risultati non sono inclusi e la
+  parità sul materiale personale non è dimostrata.
+- La quarantena è uno spostamento fisico in `Pictures/PictureCleaner`, visibile nella
+  Galleria come album. Il percorso originale è salvato in Room. «Ripristina» riporta
+  il file al percorso originale e lo contrassegna come `KEPT`; tali file non vengono
+  più toccati dalle scansioni successive.
+- Durante la sincronizzazione, se una voce in quarantena non ha né il file corrente
+  né quello originale, la voce viene rimossa anche se lo storage è solo
+  temporaneamente indisponibile; il suo stato di revisione non è più recuperabile
+  tramite quella voce.
+- L'eliminazione è definitiva (`File.delete` + MediaScanner), senza usare il cestino
+  Samsung.
+- È necessaria l'autorizzazione `MANAGE_EXTERNAL_STORAGE`: senza di essa non è
+  possibile spostare file in `Android/media`. L'applicazione è personale e non viene
+  pubblicata nel Play Store.
 
-## Языки
+## Lingue
 
-Строки только в ресурсах: `values` (английский, он же запасной), `values-ru`,
-`values-de`. Новая строка добавляется во все три файла; в Kotlin текста нет.
-Размеры файлов — `Formatter.formatShortFileSize`, единицы локализует система.
+Le stringhe si trovano solo nelle risorse: `values` (inglese e lingua di fallback),
+`values-it`, `values-ru` e `values-de`. Ogni nuova stringa va aggiunta a tutti e
+quattro i file; non inserire testo direttamente nel codice Kotlin. Le dimensioni dei
+file usano `Formatter.formatShortFileSize`, mentre le unità sono localizzate dal
+sistema.
 
-## Лицензии
+## Licenze
 
-Репозиторий публичный. Код — MIT (`LICENSE`). Веса в `assets/` — производная
-модели Apple MobileCLIP2-S0 под Apple ML Research Model License
-(`LICENSE-MODEL`, только некоммерческие исследования). При замене или
-переэкспорте модели обновить раздел License в `README.md` и `LICENSE-MODEL`.
-Личные пути и данные в коммитах не оставлять.
+Il repository è pubblico. Il codice usa la licenza MIT (`LICENSE`). I pesi in
+`assets/` derivano dal modello Meta PE-Core-T e sono coperti da Apache 2.0
+(`LICENSE-MODEL` e `assets/NOTICE-MODEL`). Quando il modello viene sostituito o
+riesportato, aggiornare la sezione License in `README.md` e le relative licenze.
+Non includere percorsi o dati personali nei commit.
 
-## Модель
+## Modello
 
-`app/src/main/assets/clip_visual.onnx` и `clip_text.json` собираются скриптом и
-лежат в git, чтобы сборка APK не требовала torch:
+`app/src/main/assets/clip_visual.onnx` e `clip_text.json` sono salvati in git,
+quindi la compilazione dell'APK non richiede torch. I prompt originali sono in
+`calibration/prompts.json`. `calibration/export.py` esporta e verifica la coppia
+con il checkpoint PE-Core-T fissato; le istruzioni Docker sono in `README.md`.
+Non sovrascrive gli asset dell'app. Dopo modifiche a modello o prompt, verificare
+insieme entrambi gli asset e la compatibilità delle classificazioni. `ClipScorer`
+usa la scala del modello e softmax su tutti i prompt. Input: RGB 384×384,
+ridimensionamento per deformazione e normalizzazione con media e deviazione
+standard 0.5.
+
+`calibration/data` e `out` contengono immagini personali del telefono e non vengono
+inclusi in git.
+
+## Compilazione e installazione
 
 ```bash
-cd calibration
-uv venv .venv -p 3.10
-VIRTUAL_ENV=.venv uv pip install --index-strategy unsafe-best-match \
-  --extra-index-url https://download.pytorch.org/whl/cpu \
-  torch torchvision open_clip_torch onnx onnxruntime pillow numpy
-.venv/bin/python score.py data out          # калибровка: баллы + контактные листы
-.venv/bin/python export.py ../app/src/main/assets data/<любая картинка>
-```
-
-Промпты живут в `calibration/score.py`; `export.py` берёт их оттуда. Изменил
-промпты — перезапусти оба скрипта. `ClipScorer` (Kotlin) повторяет формулу
-`score.py`: logit scale 100, softmax по всем промптам, сумма по группе.
-Вход модели: RGB 0..1 без нормализации, короткая сторона 256, центр-кроп 256.
-
-`calibration/data` и `out` — личные картинки с телефона, в git не попадают.
-
-## Сборка и установка
-
-```bash
-export JAVA_HOME=<path-to-jdk-17>
+export JAVA_HOME=<percorso-jdk-17>
 ./gradlew testDebugUnitTest assembleDebug
 ```
 
-В WSL USB недоступен — установка через `adb.exe` Windows:
+In WSL l'USB non è disponibile, quindi l'installazione avviene tramite `adb.exe` di
+Windows:
 
 ```bash
 ADBW=/mnt/c/path/to/platform-tools/adb.exe
@@ -112,4 +129,5 @@ cp app/build/outputs/apk/debug/app-debug.apk /mnt/c/Temp/picturecleaner-debug.ap
 "$ADBW" shell appops set de.drepp.picturecleaner MANAGE_EXTERNAL_STORAGE allow
 ```
 
-В цикле `while read` вызывай `adb.exe` с `</dev/null` — иначе он съедает stdin.
+In un ciclo `while read`, richiamare `adb.exe` con `</dev/null`; altrimenti consumerà
+lo stdin.

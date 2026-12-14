@@ -42,10 +42,14 @@ class LogisticRegressionTest {
             logitScale = 10f,
         )
         val e = floatArrayOf(0.2f, 0.9f)
-        val few = Ranker.build(scorer, includeDocuments = false, samples = List(5) { floatArrayOf(0f, 1f) }, junk = List(5) { true })
+        val few = Ranker.build(
+            scorer,
+            includeDocuments = false,
+            samples = List(5) { TrainingSample(floatArrayOf(0f, 1f), junk = true, isUserDecision = true) },
+        )
         assertEquals(0f, few.personalWeight)
         assertEquals(few.zeroShot(e), few.score(e), 1e-6f)
-        val withDocs = Ranker.build(scorer, includeDocuments = true, samples = emptyList(), junk = emptyList())
+        val withDocs = Ranker.build(scorer, includeDocuments = true, samples = emptyList())
         assertTrue(withDocs.zeroShot(e) > few.zeroShot(e))
     }
 }

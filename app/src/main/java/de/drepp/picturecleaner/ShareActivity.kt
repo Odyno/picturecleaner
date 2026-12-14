@@ -144,7 +144,10 @@ class ShareActivity : ComponentActivity() {
         }
     }
 
-    private suspend fun process(files: List<ShareCandidate>, excludedAtPreflight: Int, invalidAtPreflight: Int): String {
+    private suspend fun process(files: List<ShareCandidate>, excludedAtPreflight: Int, invalidAtPreflight: Int): String =
+        Scoring.get(this).exclusive { processLocked(files, excludedAtPreflight, invalidAtPreflight) }
+
+    private suspend fun processLocked(files: List<ShareCandidate>, excludedAtPreflight: Int, invalidAtPreflight: Int): String {
         val db = AppDatabase.get(this)
         val dao = db.images()
         val quarantine = Quarantine(this)
@@ -182,9 +185,14 @@ class ShareActivity : ComponentActivity() {
                                     sizeBytes = sizeBytes,
                                     score = 1f,
                                     state = ImageState.SCORED,
-                                )).copy(currentPath = target.path, state = ImageState.QUARANTINED, embedding = embedding)
+                                )).copy(
+                                    currentPath = target.path,
+                                    state = ImageState.QUARANTINED,
+                                    embedding = embedding,
+                                    pendingKeepDecision = false,
+                                )
                                 if (existing == null) dao.insert(entry) else dao.update(entry)
-                                labels += Label(originalPath, embedding, junk = true)
+                                labels += Label.userDecision(originalPath, embedding, junk = true)
                                 moved++
                             }
                         }
@@ -194,7 +202,7 @@ class ShareActivity : ComponentActivity() {
         }
         db.labels().upsert(labels)
         status.value = getString(R.string.share_training)
-        Scoring.get(this).rescoreAll()
+        Scoring.get(this).rescoreAllLocked()
 
         return resultMessage(moved, excluded, failed)
     }

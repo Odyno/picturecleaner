@@ -5,8 +5,7 @@ import kotlin.math.sqrt
 
 /**
  * Zero-shot по группам промптов: softmax по всем промптам сразу, затем сумма
- * вероятностей внутри группы. Так же считает calibration/score.py — пороги,
- * подобранные там, переносятся сюда без пересчёта.
+ * вероятностей внутри группы.
  */
 class ClipScorer(
     private val groups: Map<String, List<FloatArray>>,

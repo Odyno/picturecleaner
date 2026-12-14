@@ -1,0 +1,41 @@
+{
+  "photo": [
+    "a photo taken with a smartphone camera",
+    "a casual snapshot of people",
+    "a selfie",
+    "a family photo",
+    "a photo of a landscape",
+    "a photo of food on a table",
+    "a photo of a child",
+    "a photo of a room",
+    "a photo of a street",
+    "a photo of a pet"
+  ],
+  "generated": [
+    "an AI generated image",
+    "a digital illustration",
+    "a greeting card with flowers and text",
+    "a good morning greeting image with text",
+    "a religious greeting card",
+    "a cartoon",
+    "a meme with text",
+    "fantasy digital art",
+    "a 3D render",
+    "a poster with text",
+    "a festive holiday greeting picture",
+    "a cute animal with flowers, decorative picture",
+    "a beautiful still life with flowers and a cup, greeting picture",
+    "a picture with a quote or wish written in decorative font"
+  ],
+  "document": [
+    "a screenshot of a phone app",
+    "a screenshot of a chat conversation",
+    "a scanned document or letter",
+    "a photo of a printed page of text",
+    "a table or schedule",
+    "a map screenshot",
+    "a website screenshot",
+    "a receipt or invoice",
+    "a QR code"
+  ]
+}

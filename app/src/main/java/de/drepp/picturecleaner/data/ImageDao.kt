@@ -13,6 +13,9 @@ interface ImageDao {
     @Query("SELECT originalPath FROM images")
     suspend fun knownPaths(): List<String>
 
+    @Query("SELECT originalPath FROM images WHERE pendingKeepDecision = 1")
+    suspend fun pendingKeepPaths(): List<String>
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertAll(entries: List<ImageEntry>)
 
@@ -25,10 +28,10 @@ interface ImageDao {
     @Query("DELETE FROM images WHERE id = :id")
     suspend fun delete(id: Long)
 
-    @Query("SELECT score, sizeBytes FROM images WHERE state = 'SCORED'")
+    @Query("SELECT score, sizeBytes FROM images WHERE state = 'SCORED' AND embedding IS NOT NULL AND score >= 0")
     fun observeScored(): Flow<List<ScoreRow>>
 
-    @Query("SELECT * FROM images WHERE state = 'SCORED' AND score >= :threshold")
+    @Query("SELECT * FROM images WHERE state = 'SCORED' AND embedding IS NOT NULL AND score >= 0 AND score >= :threshold")
     suspend fun candidates(threshold: Float): List<ImageEntry>
 
     @Query("SELECT * FROM images WHERE state = 'QUARANTINED' ORDER BY score ASC")
@@ -37,11 +40,11 @@ interface ImageDao {
     @Query("SELECT * FROM images WHERE state = 'QUARANTINED'")
     suspend fun quarantined(): List<ImageEntry>
 
-    @Query("SELECT * FROM images WHERE embedding IS NULL AND score >= 0")
-    suspend fun withoutEmbedding(): List<ImageEntry>
+    @Query("SELECT * FROM images WHERE embedding IS NULL AND id > :afterId ORDER BY id LIMIT :limit")
+    suspend fun withoutEmbedding(afterId: Long, limit: Int): List<ImageEntry>
 
-    @Query("SELECT * FROM images WHERE embedding IS NOT NULL")
-    suspend fun withEmbedding(): List<ImageEntry>
+    @Query("SELECT * FROM images WHERE embedding IS NOT NULL AND id > :afterId ORDER BY id LIMIT :limit")
+    suspend fun withEmbedding(afterId: Long, limit: Int): List<ImageEntry>
 
     @Query("SELECT * FROM images")
     suspend fun all(): List<ImageEntry>
@@ -55,8 +58,14 @@ interface ImageDao {
     @Query("SELECT COUNT(*) FROM images WHERE state = 'KEPT'")
     fun observeKeptCount(): Flow<Int>
 
-    @Query("SELECT COUNT(*) FROM images WHERE embedding IS NULL AND score >= 0")
-    fun observeMissingEmbeddings(): Flow<Int>
+    @Query("SELECT COUNT(*) FROM images WHERE embedding IS NULL AND score >= -1")
+    fun observePendingEmbeddings(): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM images WHERE embedding IS NULL AND score < -1")
+    fun observeFailedEmbeddings(): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM images WHERE embedding IS NULL")
+    suspend fun countMissingEmbeddings(): Int
 }
 
 @Dao
@@ -70,7 +79,7 @@ interface LabelDao {
     @Query("DELETE FROM labels WHERE originalPath = :path")
     suspend fun delete(path: String)
 
-    @Query("SELECT COUNT(*) FROM labels WHERE originalPath LIKE '%/DCIM/Camera/%'")
+    @Query("SELECT COUNT(*) FROM labels WHERE isReference = 1")
     fun observeReferenceCount(): Flow<Int>
 
     @Query("SELECT junk, COUNT(*) AS count FROM labels GROUP BY junk")

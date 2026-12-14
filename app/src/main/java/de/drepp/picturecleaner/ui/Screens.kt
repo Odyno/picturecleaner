@@ -92,9 +92,15 @@ fun ScanScreen(
         Text(stringResource(R.string.scan_folders), style = MaterialTheme.typography.bodySmall)
         Text(stringResource(R.string.scan_checked, summary.scored))
         if (summary.kept > 0) Text(stringResource(R.string.scan_kept, summary.kept), style = MaterialTheme.typography.bodySmall)
-        if (summary.missingEmbeddings > 0) {
+        if (summary.pendingEmbeddings > 0) {
             Text(
-                stringResource(R.string.scan_missing_embeddings, summary.missingEmbeddings),
+                stringResource(R.string.scan_missing_embeddings, summary.pendingEmbeddings),
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        if (summary.failedEmbeddings > 0) {
+            Text(
+                stringResource(R.string.scan_failed_embeddings, summary.failedEmbeddings),
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall,
             )

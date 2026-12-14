@@ -1,0 +1,10 @@
+PE-Core-T-16-384, developed by Meta, is distributed under Apache License 2.0.
+Original: https://huggingface.co/facebook/PE-Core-T16-384
+Original revision: 8b4722741a516c18e7d311f158f13c600fea6c78
+OpenCLIP remapping: https://huggingface.co/timm/PE-Core-T-16-384
+Remapping revision: 7fe539ed578ac49a1c2b4f946e4b0747704c825a
+
+The visual encoder has been exported to ONNX. The text encoder was used to
+produce normalized embeddings for this application's prompts. These files
+were generated from the remapped checkpoint without fine-tuning.
+The applicable license is included as LICENSE-MODEL.

@@ -17,7 +17,8 @@
     <string name="scan_folders">Folders: WhatsApp and WhatsApp Business (images, videos, GIFs), Viber, Telegram, ChatGPT</string>
     <string name="scan_checked">Checked files: %1$d</string>
     <string name="scan_kept">Kept after review: %1$d</string>
-    <string name="scan_missing_embeddings">%1$d files were checked by an older version — tap “Check files” so the model can learn from them.</string>
+    <string name="scan_missing_embeddings">%1$d files need to be checked with the current model. Tap “Check files” to continue.</string>
+    <string name="scan_failed_embeddings">%1$d files could not be checked. Check that they are available, then tap “Check files” to retry.</string>
     <string name="scan_button">Check files</string>
     <string name="scan_documents_switch">Screenshots, flyers, menus, documents are junk too</string>
     <string name="scan_private_switch">Include locked chats</string>
@@ -49,7 +50,8 @@
     <string name="msg_checked">Files checked: %1$d</string>
     <string name="msg_quarantined">In quarantine: %1$d</string>
     <string name="msg_failed">failed: %1$d</string>
-    <string name="msg_restored">Restored: %1$d. The model will take this into account.</string>
+    <string name="msg_restored">Restored: %1$d.</string>
+    <string name="msg_restored_pending_learning">%1$d restored files could not be classified; their keep decisions will be learned when checking succeeds.</string>
     <string name="msg_deleted">Deleted %1$d, freed %2$s</string>
     <string name="msg_purged">Returned from quarantine to excluded folders: %1$d</string>
     <string name="msg_error">Error: %1$s</string>

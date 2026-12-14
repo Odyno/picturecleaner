@@ -17,7 +17,8 @@
     <string name="scan_folders">Ordner: WhatsApp und WhatsApp Business (Bilder, Videos, GIFs), Viber, Telegram, ChatGPT</string>
     <string name="scan_checked">Geprüfte Dateien: %1$d</string>
     <string name="scan_kept">Nach Durchsicht behalten: %1$d</string>
-    <string name="scan_missing_embeddings">Von einer älteren Version geprüfte Dateien: %1$d. Tippe auf „Prüfen“, damit das Modell daraus lernen kann.</string>
+    <string name="scan_missing_embeddings">%1$d Dateien müssen mit dem aktuellen Modell geprüft werden. Tippe auf „Prüfen“, um fortzufahren.</string>
+    <string name="scan_failed_embeddings">%1$d Dateien konnten nicht geprüft werden. Prüfe ihre Verfügbarkeit und tippe erneut auf „Prüfen“.</string>
     <string name="scan_button">Prüfen</string>
     <string name="scan_documents_switch">Screenshots, Flyer, Speisekarten, Dokumente sind auch Müll</string>
     <string name="scan_private_switch">Gesperrte Chats prüfen</string>
@@ -49,7 +50,8 @@
     <string name="msg_checked">Geprüfte Dateien: %1$d</string>
     <string name="msg_quarantined">In Quarantäne: %1$d</string>
     <string name="msg_failed">fehlgeschlagen: %1$d</string>
-    <string name="msg_restored">Wiederhergestellt: %1$d. Das Modell berücksichtigt das bei der nächsten Auswahl.</string>
+    <string name="msg_restored">Wiederhergestellt: %1$d.</string>
+    <string name="msg_restored_pending_learning">%1$d wiederhergestellte Dateien konnten nicht klassifiziert werden. Die Entscheidungen werden gelernt, sobald die Prüfung gelingt.</string>
     <string name="msg_deleted">Gelöscht: %1$d, frei geworden: %2$s</string>
     <string name="msg_purged">Aus der Quarantäne in ausgeschlossene Ordner zurückgelegt: %1$d</string>
     <string name="msg_error">Fehler: %1$s</string>

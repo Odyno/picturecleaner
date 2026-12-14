@@ -6,13 +6,15 @@ import ai.onnxruntime.OrtSession
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.media.ExifInterface
 import android.media.MediaMetadataRetriever
+import android.util.Log
 import de.drepp.picturecleaner.files.Sources
 import org.json.JSONObject
 import java.io.File
+import java.io.IOException
 import java.nio.FloatBuffer
-import kotlin.math.max
-import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 class ClipClassifier(context: Context) : AutoCloseable {
@@ -27,7 +29,7 @@ class ClipClassifier(context: Context) : AutoCloseable {
     /** Эмбеддинг CLIP; null, если файл не декодируется. Для видео — среднее по трём кадрам. */
     fun embed(file: File): FloatArray? {
         if (!Sources.isVideo(file.path)) return decode(file)?.let(::embedBitmap)
-        val frames = videoFrames(file).mapNotNull { frame -> cropSquare(frame)?.let(::embedBitmap) }
+        val frames = videoFrames(file).map { frame -> embedBitmap(resize(frame)) }
         if (frames.isEmpty()) return null
         val mean = FloatArray(frames[0].size)
         for (f in frames) {
@@ -46,6 +48,7 @@ class ClipClassifier(context: Context) : AutoCloseable {
                 retriever.getScaledFrameAtTime((durationUs * at).toLong(), MediaMetadataRetriever.OPTION_CLOSEST_SYNC, SIZE * 2, SIZE * 2)
             }
         } catch (e: Exception) {
+            Log.w("PictureCleaner", "Could not read video frames", e)
             emptyList()
         } finally {
             retriever.release()
@@ -70,19 +73,31 @@ class ClipClassifier(context: Context) : AutoCloseable {
         var sample = 1
         while (minOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= SIZE) sample *= 2
         val raw = BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
-        return cropSquare(raw)
+        val orientation = try {
+            ExifInterface(file.path).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+        } catch (e: IOException) {
+            Log.w("PictureCleaner", "Could not read image orientation", e)
+            ExifInterface.ORIENTATION_NORMAL
+        }
+        val matrix = Matrix()
+        when (orientation) {
+            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.setScale(-1f, 1f)
+            ExifInterface.ORIENTATION_ROTATE_180 -> matrix.setRotate(180f)
+            ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.setScale(1f, -1f)
+            ExifInterface.ORIENTATION_TRANSPOSE -> { matrix.setRotate(90f); matrix.postScale(-1f, 1f) }
+            ExifInterface.ORIENTATION_ROTATE_90 -> matrix.setRotate(90f)
+            ExifInterface.ORIENTATION_TRANSVERSE -> { matrix.setRotate(-90f); matrix.postScale(-1f, 1f) }
+            ExifInterface.ORIENTATION_ROTATE_270 -> matrix.setRotate(-90f)
+        }
+        val oriented = if (matrix.isIdentity) raw else Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, matrix, true)
+        if (oriented !== raw) raw.recycle()
+        return resize(oriented)
     }
 
-    private fun cropSquare(raw: Bitmap): Bitmap? {
-        if (raw.width <= 0 || raw.height <= 0) return null
-        val scale = SIZE.toFloat() / minOf(raw.width, raw.height)
-        val w = max(SIZE, (raw.width * scale).roundToInt())
-        val h = max(SIZE, (raw.height * scale).roundToInt())
-        val scaled = Bitmap.createScaledBitmap(raw, w, h, true)
+    private fun resize(raw: Bitmap): Bitmap {
+        val scaled = Bitmap.createScaledBitmap(raw, SIZE, SIZE, true)
         if (scaled !== raw) raw.recycle()
-        val cropped = Bitmap.createBitmap(scaled, (w - SIZE) / 2, (h - SIZE) / 2, SIZE, SIZE)
-        if (cropped !== scaled) scaled.recycle()
-        return cropped
+        return scaled
     }
 
     private fun toChw(bitmap: Bitmap): FloatArray {
@@ -92,9 +107,9 @@ class ClipClassifier(context: Context) : AutoCloseable {
         val out = FloatArray(3 * plane)
         for (i in pixels.indices) {
             val p = pixels[i]
-            out[i] = ((p shr 16) and 0xFF) / 255f
-            out[plane + i] = ((p shr 8) and 0xFF) / 255f
-            out[2 * plane + i] = (p and 0xFF) / 255f
+            out[i] = ((p shr 16) and 0xFF) / 127.5f - 1f
+            out[plane + i] = ((p shr 8) and 0xFF) / 127.5f - 1f
+            out[2 * plane + i] = (p and 0xFF) / 127.5f - 1f
         }
         return out
     }
@@ -104,7 +119,7 @@ class ClipClassifier(context: Context) : AutoCloseable {
     }
 
     companion object {
-        const val SIZE = 256
+        const val SIZE = 384
 
         fun loadScorer(context: Context): ClipScorer {
             val json = JSONObject(context.assets.open("clip_text.json").bufferedReader().use { it.readText() })
